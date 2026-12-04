@@ -9,7 +9,7 @@ async function request(path, options) {
   try {
     response = await fetch(`${API_URL}${path}`, options);
   } catch {
-    throw new Error(OFFLINE_ERROR);
+    throw Object.assign(new Error(OFFLINE_ERROR), { code: 'offline' });
   }
   let body = null;
   try {
@@ -19,7 +19,8 @@ async function request(path, options) {
   }
   if (!response.ok) {
     // The server always answers errors as {"error": {"code", "message"}}
-    throw new Error((body && body.error && body.error.message) || GENERIC_ERROR);
+    const info = (body && body.error) || {};
+    throw Object.assign(new Error(info.message || GENERIC_ERROR), { code: info.code || 'server_error' });
   }
   return body;
 }

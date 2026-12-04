@@ -32,6 +32,7 @@ Everything runs on your own computer. The core app needs no internet, API key or
 | Caption | Ready-to-post caption with the official help lines |
 | Official help | Fixed in code: 1930, https://cybercrime.gov.in, Chakshu on Sanchar Saathi |
 | Accessibility | Alt text for every image, keyboard-friendly tabs, high-contrast slides |
+| Page language | One switch (English or हिन्दी) changes the whole page: labels, buttons, messages, and the analysis text. Results on screen are rebuilt in the new language, and the choice is remembered |
 | Web interface | Analysis, Carousel and Poster tabs, single and bulk downloads, copy caption |
 
 ## How to run
@@ -66,6 +67,8 @@ powershell -ExecutionPolicy Bypass -File .\run.ps1
 This opens two windows (backend on port 8000, frontend on port 5173) and opens http://localhost:5173 in your browser. Close the two windows to stop the app.
 
 ### 4. Use the app
+
+**Page language.** Use the English / हिन्दी switch in the page header. It changes the whole page and the language of the results.
 
 **With text**
 1. Choose the output language (Hindi or English).
@@ -155,7 +158,7 @@ Key design choices:
 | Screenshot processing | OpenCV (QR and face detection, blurring), Tesseract OCR via pytesseract |
 | Optional classifier | Groq chat completions API, called with httpx |
 | Fonts | Noto Sans and Noto Sans Devanagari (SIL Open Font License), bundled in `assets/fonts/` |
-| Frontend | React 18, Vite 5, plain CSS, Fetch API, Lucide icons |
+| Frontend | React 18, Vite 5, plain CSS, Fetch API, Lucide icons, built-in English and Hindi text (no translation library) |
 | Tests | pytest, FastAPI test client |
 | Platform | Windows with PowerShell scripts for setup and run |
 
@@ -199,7 +202,8 @@ Errors always use one format: `{"error": {"code": "...", "message": "..."}}`.
 - Web addresses without `http://`, `https://` or `www.` are not defanged.
 - The analysis is keyword-based. It knows English wording and only a few common Hindi keywords, so other messages may come out as "not clearly a scam".
 - Slide and poster text depends on the scam type, not on details of the specific message.
-- The Hindi text has not been reviewed by a native speaker.
+- The Hindi text (slides, posters and page) has not been reviewed by a native speaker.
+- When the page is in Hindi, a few server messages about a specific bad input (for example an unsupported file type) stay in English. The message you paste or the screenshot text is shown as written.
 - "Not clearly a scam" never means a message is safe.
 
 ## Official help
@@ -231,8 +235,8 @@ python make_samples.py
 ## Project layout
 
 ```
-backend/        FastAPI app, privacy step, analysis, screenshot processing, generators, tests
-frontend/       React (Vite) web page
+backend/        FastAPI app, privacy step, analysis, Hindi and English wording, screenshot processing, generators, tests
+frontend/       React (Vite) web page, with English and Hindi text in src/i18n.js
 assets/fonts/   Bundled fonts
 inputs/         Synthetic inputs written for this project
 samples/        Generated outputs for the three sample cases

@@ -1,13 +1,10 @@
 import { useRef, useState } from 'react';
 import { Copy, Download, Film } from 'lucide-react';
 import { generateReel } from '../api.js';
+import { errorText } from '../i18n.js';
 import './results.css';
 
-const TABS = [
-  { id: 'analysis', label: 'Analysis' },
-  { id: 'carousel', label: 'Carousel' },
-  { id: 'poster', label: 'Poster' },
-];
+const TAB_IDS = ['analysis', 'carousel', 'poster'];
 
 const dataUrl = (image) => `data:${image.mime_type};base64,${image.data_base64}`;
 
@@ -45,32 +42,32 @@ function List({ title, items }) {
   );
 }
 
-function AnalysisView({ result }) {
-  const a = result.analysis;
+function AnalysisView({ result, t }) {
+  const a = result.display;
   return (
     <div>
       <dl className="facts">
-        <div className="fact"><dt>Scam type</dt><dd>{a.scam_type}</dd></div>
-        <div className="fact"><dt>Risk level</dt><dd>{a.risk_level}</dd></div>
-        <div className="fact"><dt>Confidence</dt><dd>{a.confidence}</dd></div>
+        <div className="fact"><dt>{t.scamType}</dt><dd>{a.scam_type}</dd></div>
+        <div className="fact"><dt>{t.riskLevel}</dt><dd>{a.risk_level}</dd></div>
+        <div className="fact"><dt>{t.confidence}</dt><dd>{a.confidence}</dd></div>
       </dl>
       {a.uncertainty_note && <p className="note">{a.uncertainty_note}</p>}
-      <div className="block"><h3>Summary</h3><p>{a.summary}</p></div>
-      <List title="Warning signs" items={a.warning_signs} />
-      <List title="Safe actions" items={a.safe_actions} />
-      <div className="block"><h3>Takeaway</h3><p>{a.takeaway}</p></div>
-      <div className="block"><h3>Who this affects</h3><p>{a.target_audience}</p></div>
-      <List title="Official help" items={a.official_resources} />
+      <div className="block"><h3>{t.summary}</h3><p>{a.summary}</p></div>
+      <List title={t.warningSigns} items={a.warning_signs} />
+      <List title={t.safeActions} items={a.safe_actions} />
+      <div className="block"><h3>{t.takeaway}</h3><p>{a.takeaway}</p></div>
+      <div className="block"><h3>{t.whoAffects}</h3><p>{a.target_audience}</p></div>
+      <List title={t.officialHelp} items={a.official_resources} />
       <div className="block">
-        <h3>What was analyzed</h3>
-        <p className="help">Personal details were removed and links were made unclickable first.</p>
+        <h3>{t.whatAnalyzed}</h3>
+        <p className="help">{t.cleanedHelp}</p>
         <p className="cleaned">{result.cleaned_text}</p>
       </div>
     </div>
   );
 }
 
-function CarouselView({ result, setStatus }) {
+function CarouselView({ result, setStatus, t }) {
   const { carousel, caption } = result;
   const lang = carousel.language;
   const [reel, setReel] = useState(null);
@@ -78,12 +75,12 @@ function CarouselView({ result, setStatus }) {
 
   async function makeReel() {
     setReelBusy(true);
-    setStatus('Creating the reel…');
+    setStatus(t.reelMaking);
     try {
       setReel(await generateReel({ text: result.cleaned_text, language: lang }));
-      setStatus('Reel ready.');
+      setStatus(t.reelReady);
     } catch (problem) {
-      setStatus(problem.message);
+      setStatus(errorText(problem, t));
     } finally {
       setReelBusy(false);
     }
@@ -94,25 +91,25 @@ function CarouselView({ result, setStatus }) {
       // Small gap between downloads so the browser accepts all of them
       setTimeout(() => downloadImage(slide, `scamshield-slide-${i + 1}-${lang}.png`), i * 300);
     });
-    setStatus('Downloading all 5 slides. Your browser may ask to allow multiple downloads.');
+    setStatus(t.downloadingAll);
   }
 
   async function copyCaption() {
-    setStatus((await copyText(caption)) ? 'Caption copied.' : 'Could not copy. Select the text and copy it yourself.');
+    setStatus((await copyText(caption)) ? t.captionCopied : t.copyFailed);
   }
 
   return (
     <div>
       <div className="actions">
-        <button type="button" onClick={saveAll}><Download size={18} aria-hidden="true" />Download all slides</button>
-        <button type="button" onClick={copyCaption}><Copy size={18} aria-hidden="true" />Copy caption</button>
-        <button type="button" onClick={makeReel} disabled={reelBusy}><Film size={18} aria-hidden="true" />{reelBusy ? 'Creating reel…' : 'Create reel (GIF)'}</button>
+        <button type="button" onClick={saveAll}><Download size={18} aria-hidden="true" />{t.downloadAll}</button>
+        <button type="button" onClick={copyCaption}><Copy size={18} aria-hidden="true" />{t.copyCaption}</button>
+        <button type="button" onClick={makeReel} disabled={reelBusy}><Film size={18} aria-hidden="true" />{reelBusy ? t.creatingReel : t.createReel}</button>
       </div>
       {reel && (
         <div className="slide">
           <img src={dataUrl(reel.gif)} alt={reel.alt_text} />
           <button type="button" onClick={() => downloadImage(reel.gif, `scamshield-reel-${lang}.gif`)}>
-            <Download size={18} aria-hidden="true" />Download reel (GIF)
+            <Download size={18} aria-hidden="true" />{t.downloadReel}
           </button>
         </div>
       )}
@@ -121,7 +118,7 @@ function CarouselView({ result, setStatus }) {
           <li key={slide.filename} className="slide">
             <img src={dataUrl(slide)} alt={carousel.alt_text[i].replace(/^slide_\d+\.png:\s*/, '')} />
             <button type="button" onClick={() => downloadImage(slide, `scamshield-slide-${i + 1}-${lang}.png`)}>
-              <Download size={18} aria-hidden="true" />Download slide {i + 1}
+              <Download size={18} aria-hidden="true" />{t.downloadSlide(i + 1)}
             </button>
           </li>
         ))}
@@ -130,17 +127,17 @@ function CarouselView({ result, setStatus }) {
   );
 }
 
-function PosterView({ result, setStatus }) {
+function PosterView({ result, setStatus, t }) {
   const { poster } = result;
   const lang = poster.language;
   return (
     <div>
       <div className="actions">
-        <button type="button" onClick={() => { downloadImage(poster.phone, `scamshield-poster-phone-${lang}.png`); setStatus('Phone poster downloaded.'); }}>
-          <Download size={18} aria-hidden="true" />Download phone poster
+        <button type="button" onClick={() => { downloadImage(poster.phone, `scamshield-poster-phone-${lang}.png`); setStatus(t.phoneDownloaded); }}>
+          <Download size={18} aria-hidden="true" />{t.downloadPhone}
         </button>
-        <button type="button" onClick={() => { downloadImage(poster.a4, `scamshield-poster-a4-${lang}.png`); setStatus('A4 poster downloaded.'); }}>
-          <Download size={18} aria-hidden="true" />Download A4 poster
+        <button type="button" onClick={() => { downloadImage(poster.a4, `scamshield-poster-a4-${lang}.png`); setStatus(t.a4Downloaded); }}>
+          <Download size={18} aria-hidden="true" />{t.downloadA4}
         </button>
       </div>
       <img className="poster-img" src={dataUrl(poster.phone)} alt={poster.alt_text} />
@@ -148,7 +145,8 @@ function PosterView({ result, setStatus }) {
   );
 }
 
-export default function Results({ result }) {
+export default function Results({ result, t }) {
+  const TABS = TAB_IDS.map((id) => ({ id, label: t[id] }));
   const [active, setActive] = useState('analysis');
   const [status, setStatus] = useState('');
   const tabRefs = useRef({});
@@ -167,7 +165,7 @@ export default function Results({ result }) {
 
   return (
     <div>
-      <div className="tabs" role="tablist" aria-label="Results" onKeyDown={onKeyDown}>
+      <div className="tabs" role="tablist" aria-label={t.resultsTabs} onKeyDown={onKeyDown}>
         {TABS.map((tab) => (
           <button
             key={tab.id}
@@ -186,9 +184,9 @@ export default function Results({ result }) {
         ))}
       </div>
       <div role="tabpanel" id={`panel-${active}`} aria-labelledby={`tab-${active}`} tabIndex={0}>
-        {active === 'analysis' && <AnalysisView result={result} />}
-        {active === 'carousel' && <CarouselView result={result} setStatus={setStatus} />}
-        {active === 'poster' && <PosterView result={result} setStatus={setStatus} />}
+        {active === 'analysis' && <AnalysisView result={result} t={t} />}
+        {active === 'carousel' && <CarouselView result={result} setStatus={setStatus} t={t} />}
+        {active === 'poster' && <PosterView result={result} setStatus={setStatus} t={t} />}
       </div>
       <p className="status" role="status">{status}</p>
     </div>

@@ -59,3 +59,10 @@ button:disabled { cursor: not-allowed; background: #e5e7eb; color: #4b5563; bord
 .preview { max-width: 100%; max-height: 220px; object-fit: contain; border: 2px solid var(--line); border-radius: 8px; }
 
 .site-footer { padding-top: 8px; padding-bottom: 28px; color: var(--muted); }
+
+.header-tools { margin-left: auto; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.header-tools .badge { margin-left: 0; }
+.lang-switch { display: inline-flex; border: 2px solid #fff; border-radius: 999px; overflow: hidden; }
+.lang-option { border: 0; background: transparent; color: #fff; padding: 4px 14px; font-weight: 700; cursor: pointer; }
+.lang-option[aria-pressed='true'] { background: #fff; color: var(--accent); }
+.lang-option:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }

@@ -5,19 +5,17 @@ import { SAMPLES } from '../samples.js';
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // same limit as the server
 const IMAGE_TYPES = ['image/png', 'image/jpeg'];
 
-export const LANGUAGES = [
-  { value: 'hi', label: 'Hindi (हिन्दी)' },
-  { value: 'en', label: 'English' },
-];
-
-export const INPUT_TYPES = [
-  { value: 'text', label: 'Pasted message' },
-  { value: 'news', label: 'News or advisory text' },
-  { value: 'image', label: 'Screenshot (PNG, JPG, JPEG)' },
-];
-
-export default function InputPanel({ values, onChange, onGenerate, loading, disabledReason, error, notice, preview }) {
+export default function InputPanel({ values, onChange, onGenerate, loading, disabledReason, error, notice, preview, t }) {
   const { language, inputType, text, file } = values;
+  const languages = [
+    { value: 'hi', label: t.outputHindi },
+    { value: 'en', label: t.outputEnglish },
+  ];
+  const inputTypes = [
+    { value: 'text', label: t.typePasted },
+    { value: 'news', label: t.typeNews },
+    { value: 'image', label: t.typeScreenshot },
+  ];
   const [previewUrl, setPreviewUrl] = useState('');
   const [fileError, setFileError] = useState('');
 
@@ -40,12 +38,12 @@ export default function InputPanel({ values, onChange, onGenerate, loading, disa
       return;
     }
     if (!IMAGE_TYPES.includes(chosen.type)) {
-      setFileError('Please choose a PNG, JPG or JPEG image.');
+      setFileError(t.badImage);
       onChange({ file: null });
       return;
     }
     if (chosen.size > MAX_IMAGE_BYTES) {
-      setFileError('The image is too large. The maximum is 5 MB.');
+      setFileError(t.tooLarge);
       onChange({ file: null });
       return;
     }
@@ -62,25 +60,25 @@ export default function InputPanel({ values, onChange, onGenerate, loading, disa
 
   const isImage = inputType === 'image';
   const hasInput = isImage ? Boolean(file) : text.trim().length > 0;
-  const blockedReason = disabledReason || (!hasInput ? (isImage ? 'Choose a screenshot first.' : 'Enter some text first.') : '');
+  const blockedReason = disabledReason || (!hasInput ? (isImage ? t.chooseScreenshotFirst : t.enterTextFirst) : '');
 
   return (
     <section className="panel" aria-labelledby="input-heading">
-      <h2 id="input-heading">Your message</h2>
+      <h2 id="input-heading">{t.yourMessage}</h2>
 
       <div className="row">
         <div className="field">
-          <label htmlFor="language">Output language</label>
+          <label htmlFor="language">{t.outputLanguage}</label>
           <select id="language" value={language} onChange={(e) => onChange({ language: e.target.value })}>
-            {LANGUAGES.map((l) => (
+            {languages.map((l) => (
               <option key={l.value} value={l.value}>{l.label}</option>
             ))}
           </select>
         </div>
         <div className="field">
-          <label htmlFor="input-type">Input type</label>
+          <label htmlFor="input-type">{t.inputType}</label>
           <select id="input-type" value={inputType} onChange={(e) => onChange({ inputType: e.target.value })}>
-            {INPUT_TYPES.map((t) => (
+            {inputTypes.map((t) => (
               <option key={t.value} value={t.value}>{t.label}</option>
             ))}
           </select>
@@ -88,45 +86,45 @@ export default function InputPanel({ values, onChange, onGenerate, loading, disa
       </div>
 
       <div className="field">
-        <label htmlFor="sample">Try a sample (made-up, safe to use)</label>
+        <label htmlFor="sample">{t.trySample}</label>
         <select id="sample" value="" onChange={handleSample}>
-          <option value="">Choose a sample…</option>
+          <option value="">{t.chooseSample}</option>
           {SAMPLES.map((s) => (
-            <option key={s.id} value={s.id}>{s.label}</option>
+            <option key={s.id} value={s.id}>{t.sampleLabels[s.id] || s.label}</option>
           ))}
         </select>
       </div>
 
       {isImage ? (
         <div className="field">
-          <label htmlFor="screenshot">Screenshot</label>
+          <label htmlFor="screenshot">{t.screenshot}</label>
           <input id="screenshot" type="file" accept="image/png,image/jpeg" onChange={handleFile} aria-describedby="screenshot-help" />
-          <p id="screenshot-help" className="help">PNG, JPG or JPEG, up to 5 MB. QR codes and faces are blurred, then the text is read and shown for you to check.</p>
+          <p id="screenshot-help" className="help">{t.screenshotHelp}</p>
           {fileError && <p className="error-text" role="alert">{fileError}</p>}
-          {previewUrl && <img className="preview" src={previewUrl} alt="Preview of the screenshot you chose" />}
+          {previewUrl && <img className="preview" src={previewUrl} alt={t.previewAlt} />}
         </div>
       ) : (
         <div className="field">
-          <label htmlFor="message">{inputType === 'news' ? 'News or advisory text' : 'Message text'}</label>
+          <label htmlFor="message">{inputType === 'news' ? t.newsText : t.messageText}</label>
           <textarea
             id="message"
             rows={8}
             value={text}
             onChange={(e) => onChange({ text: e.target.value })}
-            placeholder="Paste the message here. Personal details are removed before anything is analyzed."
+            placeholder={t.placeholder}
           />
         </div>
       )}
 
       <button type="button" className="primary" onClick={onGenerate} disabled={loading || Boolean(blockedReason)} aria-describedby="generate-note">
         <Sparkles size={20} aria-hidden="true" />
-        {loading ? (isImage ? 'Reading…' : 'Generating…') : (isImage ? 'Read screenshot' : 'Generate')}
+        {loading ? (isImage ? t.reading : t.generating) : (isImage ? t.readScreenshot : t.generate)}
       </button>
       <p id="generate-note" className="help">{blockedReason}</p>
 
       {notice && <p className="note" role="status">{notice}</p>}
       {preview && (
-        <img className="preview" src={`data:${preview.mime_type};base64,${preview.data_base64}`} alt="Your screenshot after QR codes and faces were blurred" />
+        <img className="preview" src={`data:${preview.mime_type};base64,${preview.data_base64}`} alt={t.blurredAlt} />
       )}
       {error && <p className="error-box" role="alert">{error}</p>}
     </section>
