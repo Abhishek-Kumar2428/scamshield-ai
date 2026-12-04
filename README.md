@@ -174,7 +174,7 @@ Key design choices:
 | `POST /analyze/image` | Blurs QR codes and faces, reads the text, returns it cleaned |
 | `POST /generate/reel` | Looping GIF built from the carousel slides |
 
-Request body for the JSON endpoints: `{"text": "...", "input_type": "text" | "news", "language": "hi" | "en"}`.
+Request body for the JSON endpoints: `{"text": "...", "input_type": "text" | "news", "language": "hi" | "en", "display_language": "hi" | "en"}`. `language` is the language of the carousel, poster, reel and caption. `display_language` is optional and sets the language of the analysis text; it defaults to `language`. The analysis response includes both the validated English `analysis` and a `display` copy in the chosen language.
 Errors always use one format: `{"error": {"code": "...", "message": "..."}}`.
 
 ## What is built
@@ -184,6 +184,7 @@ Errors always use one format: `{"error": {"code": "...", "message": "..."}}`.
 - Rule-based analysis for 12 scam types, with risk level, confidence, and an uncertainty note when the evidence is weak.
 - Carousel (5 slides, at most 12 words each, alt text) and poster, in Hindi and English.
 - Web page with Analysis, Carousel and Poster tabs, downloads, a copy-caption button and a reel (GIF) button.
+- English / हिन्दी page switch that changes the whole page, including the analysis text, and is remembered between visits.
 - Screenshot input: QR codes and faces are blurred, text is read with OCR (when Tesseract is installed), redacted, and shown for checking.
 - Optional Groq classification with a safe fallback to the rules.
 - Sample outputs in `samples/` for three synthetic cases: courier, KYC and job offer.
