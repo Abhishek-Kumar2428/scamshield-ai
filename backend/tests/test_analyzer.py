@@ -88,3 +88,24 @@ def test_every_type_builds_valid_content(scam_type):
 def test_all_samples_pass_schema():
     for name in INPUTS.glob("*.txt"):
         Analysis.model_validate(run(name.name).model_dump())
+
+
+def test_short_keywords_do_not_match_inside_other_words():
+    # 'pin' is inside 'spinning', 'fee' is inside 'feel'
+    result = analyze_text("The shipping label is spinning. I feel unwell today.")
+    assert result.scam_type is ScamType.not_clearly_scam
+
+
+def test_investigation_officer_alone_is_not_digital_arrest():
+    result = analyze_text("An investigation officer called my office about a meeting")
+    assert result.scam_type is not ScamType.digital_arrest
+    assert result.risk_level is RiskLevel.low
+
+
+def test_common_hindi_kyc_message_is_recognised():
+    result = analyze_text("आपका केवाईसी अपडेट नहीं है, खाता बंद हो जाएगा")
+    assert result.scam_type is ScamType.fake_kyc
+
+
+def test_common_hindi_digital_arrest_message_is_recognised():
+    assert analyze_text("आप डिजिटल अरेस्ट में हैं").scam_type is ScamType.digital_arrest

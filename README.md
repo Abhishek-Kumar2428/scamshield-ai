@@ -72,7 +72,7 @@ npm run dev
 
 ### Configuration
 
-No configuration is needed. `backend/.env.example` lists optional settings for a future AI-model analysis step that is not built yet; the app does not read them. To change the backend address the page uses, set `VITE_API_URL` before `npm run dev`.
+No configuration is needed. `backend/.env.example` lists optional settings for a planned feature that is not built; the app does not read them. To change the backend address the page uses, set `VITE_API_URL` before `npm run dev`.
 
 ### Troubleshooting
 
@@ -152,7 +152,7 @@ Errors always use one format: `{"error": {"code": "...", "message": "..."}}`.
 
 - Names are only redacted when they follow a greeting or title, for example "Dear Rahul Sharma". A name elsewhere in the text is not caught.
 - Web addresses without `http://`, `https://` or `www.` are not defanged.
-- The analysis is keyword-based and expects English text. A message written only in Hindi will usually come out as "not clearly a scam".
+- The analysis is keyword-based. It knows English wording and only a few common Hindi keywords, so other messages may come out as "not clearly a scam".
 - Slide and poster text depends on the scam type, not on details of the specific message.
 - The Hindi text has not been reviewed by a native speaker.
 - "Not clearly a scam" never means a message is safe.

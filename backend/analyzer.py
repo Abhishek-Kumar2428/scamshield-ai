@@ -4,6 +4,7 @@ Input is text that has ALREADY been through preprocessing (redacted, defanged).
 The text is treated as untrusted data: it is only searched for keywords and is
 never followed as instructions.
 """
+import re
 from enum import Enum
 from typing import List
 
@@ -76,28 +77,32 @@ class Analysis(BaseModel):
 # keyword -> weight. Matching is on lower-cased text.
 RULES = {
     ScamType.digital_arrest: {
-        "digital arrest": 4, "under arrest": 2, "investigation officer": 2,
+        "digital arrest": 4, "डिजिटल अरेस्ट": 4, "under arrest": 2, "investigation officer": 1,
         "cbi": 2, "narcotics": 2, "video call": 1, "case will be closed": 2,
     },
     ScamType.fake_kyc: {
         "kyc": 3, "account will be blocked": 2, "account blocked": 2,
         "account will be suspended": 2, "update your pan": 2, "suspension": 1,
+        "केवाईसी": 3, "खाता बंद": 2, "खाता ब्लॉक": 2,
     },
     ScamType.fake_courier: {
         "parcel": 2, "courier": 2, "redelivery": 3, "delivery fee": 3,
         "depot": 2, "customs": 1, "returned": 1,
+        "पार्सल": 2, "कूरियर": 2,
     },
     ScamType.fake_job_offer: {
         "work-from-home": 2, "work from home": 2, "you are selected": 2,
         "registration fee": 3, "joining fee": 3, "per day": 1, "job": 1,
-        "earn rs": 2,
+        "earn rs": 2, "नौकरी": 1, "रजिस्ट्रेशन फीस": 3, "वर्क फ्रॉम होम": 2,
     },
     ScamType.investment: {
-        "guaranteed return": 3, "double your money": 3, "invest": 2,
+        "guaranteed return": 3, "double your money": 3, "investment": 2,
+        "invest in": 2, "invest now": 2, "invested": 1, "गारंटीड रिटर्न": 3,
         "trading": 1, "profit": 1, "crypto": 1,
     },
     ScamType.otp_fraud: {
         "otp": 2, "cvv": 3, "pin": 1, "share the code": 3, "verification code": 2,
+        "ओटीपी": 2,
     },
     ScamType.fake_customer_support: {
         "customer care": 3, "customer support": 2, "helpline": 1,
@@ -224,10 +229,31 @@ CONTENT = {
 }
 
 
+def _compile(word: str):
+    """Match whole words: 'pin' must not match 'spinning', 'fee' must not match 'feel'.
+
+    Very short English keywords need a word boundary on both sides. Longer ones
+    only need one at the start, so 'parcel' still matches 'parcels'.
+    Hindi keywords are matched as plain text.
+    """
+    escaped = re.escape(word)
+    if not word.isascii():
+        return re.compile(escaped)
+    if len(word) <= 3:
+        return re.compile(rf"(?<![a-z0-9]){escaped}(?![a-z0-9])")
+    return re.compile(rf"(?<![a-z0-9]){escaped}")
+
+
+_COMPILED = {
+    scam_type: [(_compile(word), weight) for word, weight in words.items()]
+    for scam_type, words in RULES.items()
+}
+
+
 def _score(text: str):
     scores = {}
-    for scam_type, words in RULES.items():
-        total = sum(weight for word, weight in words.items() if word in text)
+    for scam_type, patterns in _COMPILED.items():
+        total = sum(weight for pattern, weight in patterns if pattern.search(text))
         if total:
             scores[scam_type] = total
     return scores

@@ -27,6 +27,18 @@ from schemas import (
 
 app = FastAPI(title="ScamShield AI")
 
+# Room for the image plus the multipart wrapper. Anything bigger is refused before it is read.
+MAX_BODY_BYTES = MAX_IMAGE_BYTES + 512 * 1024
+
+
+@app.middleware("http")
+async def limit_request_size(request: Request, call_next):
+    length = request.headers.get("content-length", "")
+    if length.isdigit() and int(length) > MAX_BODY_BYTES:
+        return _error(413, "request_too_large", "The request is too large.")
+    return await call_next(request)
+
+
 app.add_middleware(
     CORSMiddleware,
     allow_origin_regex=r"http://(localhost|127\.0\.0\.1)(:\d+)?",

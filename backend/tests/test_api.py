@@ -131,6 +131,12 @@ def test_bad_uploads_rejected():
     assert_error(upload("scam.png", "image/png", PNG_MAGIC + b"0" * MAX_IMAGE_BYTES), 400, "invalid_input")
 
 
+def test_oversized_request_is_refused_early():
+    big = b"a" * (MAX_IMAGE_BYTES + 600 * 1024)
+    response = client.post("/analyze", content=big, headers={"Content-Type": "application/json"})
+    assert_error(response, 413, "request_too_large")
+
+
 def test_cors_allows_localhost_only():
     ok = client.options("/health", headers={"Origin": "http://localhost:5173", "Access-Control-Request-Method": "GET"})
     bad = client.options("/health", headers={"Origin": "http://evil.example", "Access-Control-Request-Method": "GET"})
