@@ -6,12 +6,33 @@ Built for the EnfoldAI Hackathon (JIIT Noida), Scam Studio track.
 
 ## What it does
 
-1. You paste a scam message, or a news or advisory text, into the web page.
-2. Personal details are removed and links are made unclickable.
-3. A rule-based check names the likely scam pattern and its warning signs.
-4. The app draws a 5-slide carousel (1080x1350) and a poster (phone size and A4 at 300 DPI), in Hindi or English, with EnfoldAI on every output and official help at the end.
+ScamShield AI helps people recognise scams. Give it a scam message, a news or advisory text, or a screenshot, and it produces ready-to-share awareness material in Hindi or English.
 
-Everything runs on your own computer. No internet, API key or account is needed for the core app.
+1. **Input.** Paste a message or advisory, or upload a screenshot (PNG, JPG, JPEG).
+2. **Screenshot handling.** QR codes and faces are blurred, then the text is read with OCR and shown for you to check.
+3. **Privacy.** Names, phone numbers, emails, UPI IDs and card or account numbers are replaced with placeholders. Links are made unclickable.
+4. **Analysis.** The likely scam type, risk level, confidence, warning signs and safe actions are worked out.
+5. **Output.** A 5-slide carousel, a poster (phone size and A4), a looping reel (GIF) and a ready-to-post caption, all branded EnfoldAI, with official help at the end.
+
+Everything runs on your own computer. The core app needs no internet, API key or account.
+
+## Features
+
+| Feature | Details |
+| --- | --- |
+| Input types | Pasted message, news or advisory text, screenshot |
+| Screenshot privacy | QR codes and faces are blurred before anything else happens |
+| Screenshot reading | OCR with Tesseract (English and Hindi), text shown for review |
+| Privacy step | Personal data becomes `[NAME REDACTED]`, `[PHONE REDACTED]`, `[EMAIL REDACTED]`, `[UPI ID REDACTED]`, `[FINANCIAL DATA REDACTED]`; links are defanged (`hxxp://fake-bank[.]example`) and never opened |
+| Analysis | 12 scam types, risk level, confidence, uncertainty note; keyword-based, English plus common Hindi keywords |
+| Optional Groq classification | Off by default; only chooses scam type, risk and confidence from fixed lists |
+| Carousel | 5 slides, 1080x1350, at most 12 words per slide, alt text, Hindi or English |
+| Poster | Phone (1080x1350) and A4 (2480x3508, 300 DPI), Hindi or English |
+| Reel | Looping animated GIF built from the slides |
+| Caption | Ready-to-post caption with the official help lines |
+| Official help | Fixed in code: 1930, https://cybercrime.gov.in, Chakshu on Sanchar Saathi |
+| Accessibility | Alt text for every image, keyboard-friendly tabs, high-contrast slides |
+| Web interface | Analysis, Carousel and Poster tabs, single and bulk downloads, copy caption |
 
 ## How to run
 
@@ -46,10 +67,20 @@ This opens two windows (backend on port 8000, frontend on port 5173) and opens h
 
 ### 4. Use the app
 
-1. Choose the output language (Hindi or English) and the input type.
-2. Paste a message, or pick one of the made-up samples from the list.
+**With text**
+1. Choose the output language (Hindi or English).
+2. Choose **Pasted message** or **News or advisory text**, then paste the text. You can also pick one of the made-up samples from the list.
 3. Click **Generate**.
-4. Use the **Analysis**, **Carousel** and **Poster** tabs. Download single slides, all slides, or the phone and A4 posters, and use **Copy caption** for the post text.
+
+**With a screenshot**
+1. Choose the input type **Screenshot** and pick a PNG, JPG or JPEG file (up to 5 MB).
+2. Click **Read screenshot**. QR codes and faces are blurred, and the text found is shown in the message box with personal details already removed.
+3. Check the text, fix anything the OCR misread, then click **Generate**.
+
+**Results**
+- **Analysis** tab: scam type, risk level, confidence, summary, warning signs, safe actions, official help, and the cleaned text that was analysed.
+- **Carousel** tab: the 5 slides. Download one slide or all slides, copy the caption, or click **Create reel (GIF)** to build a looping reel and download it.
+- **Poster** tab: preview, then download the phone poster or the A4 poster.
 
 API documentation is at http://127.0.0.1:8000/docs while the app is running.
 
@@ -78,8 +109,6 @@ No configuration is needed. To turn on the optional Groq classifier, copy `backe
 
 `setup.ps1` installs OpenCV (QR/face blurring) and pytesseract. To read text from screenshots, also install the Tesseract OCR program (Windows installer from the UB Mannheim build) and tick the Hindi language data. The app finds it on the PATH or at `C:\Program Files\Tesseract-OCR`. Without Tesseract, screenshots return a clear message and pasted text still works. Uploaded screenshots are processed in memory and never stored.
 
-
-
 ### Troubleshooting
 
 | Problem | Fix |
@@ -94,35 +123,41 @@ No configuration is needed. To turn on the optional Groq classifier, copy `backe
 
 ```mermaid
 flowchart TD
-    A["Browser<br/>React + Vite, port 5173"] -->|"JSON over HTTP"| B["FastAPI backend, port 8000<br/>api.py"]
-    B --> C["1. safety_service.py<br/>validate text and uploads"]
-    C --> D["2. preprocessing.py<br/>redact personal data, defang links"]
-    D --> E["3. analyzer.py<br/>rule-based analysis, one Analysis object"]
-    E --> F["4. content_service.py<br/>Hindi and English slide text"]
-    F --> G["5. generators/<br/>carousel.py and poster.py, drawn with Pillow"]
-    G --> H["PNG images returned as base64 in the JSON response"]
+    A["Browser<br/>React + Vite, port 5173"] -->|"JSON / multipart over HTTP"| B["FastAPI backend, port 8000<br/>api.py"]
+    B --> C["safety_service.py<br/>validate text and uploads"]
+    C -->|"screenshot"| I["image_service.py<br/>blur QR and faces, OCR"]
+    I --> D
+    C -->|"text"| D["preprocessing.py<br/>redact personal data, defang links"]
+    D --> E["analyzer.py<br/>rule-based analysis, one Analysis object"]
+    D -.->|"optional"| L["llm_service.py<br/>Groq classification"]
+    L -.-> E
+    E --> F["content_service.py<br/>Hindi and English slide text"]
+    F --> G["generators/<br/>carousel.py, poster.py, reel.py (Pillow)"]
+    G --> H["PNG and GIF images returned as base64 in JSON"]
     H --> A
 ```
 
 Key design choices:
 
-- **One analysis, many outputs.** The carousel, poster and caption are all built from the same validated `Analysis` object, so `/generate/all` analyzes once.
-- **Privacy first.** Personal data is removed before analysis, and only the cleaned text is analyzed or shown.
-- **Fixed official help.** The help numbers and links are constants in code and are checked by the data model, so nothing can replace them.
-- **Nothing is stored.** Images are made in a temporary folder, sent back, and deleted.
+- **One analysis, many outputs.** The carousel, poster, reel and caption are all built from the same validated `Analysis` object, so `/generate/all` analyzes once.
+- **Privacy first.** Screenshots are blurred before reading, personal data is removed before analysis, and only the cleaned text is analyzed or shown.
+- **Fixed wording and official help.** Slide text comes from a reviewed table. The help numbers and links are constants in code and are checked by the data model, so nothing can replace them.
+- **Optional parts fail safe.** Without a Groq key, OpenCV or Tesseract, the app still works and says plainly what is missing.
+- **Nothing is stored.** Images are made in a temporary folder or in memory, sent back, and deleted.
 - **Hindi done properly.** Text is shaped with the raqm layout engine and the bundled Noto Sans Devanagari font, so conjuncts and vowel marks render correctly with no internet connection.
 
 ## Tech stack
 
 | Part | Technology |
 | --- | --- |
-| Backend | Python 3, FastAPI, Uvicorn, Pydantic, httpx |
-| Images | Pillow (slides, posters, reel GIF), OpenCV (blurring), Tesseract via pytesseract (OCR) |
-| Images | Pillow (with raqm for Devanagari) |
+| Backend | Python 3, FastAPI, Uvicorn, Pydantic v2, python-multipart, httpx |
+| Images | Pillow with the raqm layout engine (slides, posters, reel GIF) |
+| Screenshot processing | OpenCV (QR and face detection, blurring), Tesseract OCR via pytesseract |
+| Optional classifier | Groq chat completions API, called with httpx |
 | Fonts | Noto Sans and Noto Sans Devanagari (SIL Open Font License), bundled in `assets/fonts/` |
-| Frontend | React 18, Vite, plain CSS, Fetch API, Lucide icons |
-| Tests | pytest, httpx (FastAPI test client) |
-| Platform | Windows with PowerShell |
+| Frontend | React 18, Vite 5, plain CSS, Fetch API, Lucide icons |
+| Tests | pytest, FastAPI test client |
+| Platform | Windows with PowerShell scripts for setup and run |
 
 ## API
 
@@ -153,7 +188,7 @@ Errors always use one format: `{"error": {"code": "...", "message": "..."}}`.
 
 ## Not built
 
-- **Text is not read from every screenshot reliably.** Screenshot reading uses Tesseract OCR, which must be installed separately (see Screenshots below). OCR can misread text, so the app shows what it read for you to check before generating.
+- **Text is not read from every screenshot reliably.** Screenshot reading uses Tesseract OCR, which must be installed separately (see Screenshots above). OCR can misread text, so the app shows what it read for you to check before generating.
 - **Face blurring is best-effort.** It needs OpenCV 4 (setup installs it) and uses its standard face detector, which can miss faces that are small, angled or partly hidden. QR blurring only covers codes OpenCV can detect.
 - **The reel is an animated GIF**, not an MP4 video.
 - **Groq is optional and only classifies.** Without a key the rule-based analysis is used.
@@ -184,7 +219,7 @@ cd backend
 pytest -q
 ```
 
-The tests cover validation, redaction and link defanging, analysis, slide word limits, poster sizes, the API and the samples.
+The tests cover validation, redaction and link defanging, analysis, slide word limits, poster sizes, the reel, screenshot blurring and OCR, the Groq fallback, the API and the samples. Tests that need Tesseract are skipped when it is not installed. No test uses a real API key or the network.
 
 ## Regenerate the samples
 
@@ -196,7 +231,7 @@ python make_samples.py
 ## Project layout
 
 ```
-backend/        FastAPI app, privacy step, analysis, generators, tests
+backend/        FastAPI app, privacy step, analysis, screenshot processing, generators, tests
 frontend/       React (Vite) web page
 assets/fonts/   Bundled fonts
 inputs/         Synthetic inputs written for this project
