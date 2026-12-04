@@ -13,23 +13,76 @@ Built for the EnfoldAI Hackathon (JIIT Noida), Scam Studio track.
 
 Everything runs on your own computer. No internet, API key or account is needed.
 
-## Quick start (Windows PowerShell)
+## How to run
 
-Needs Python 3, Node.js and npm.
+### Requirements
 
-One install command:
+- Windows with PowerShell
+- Python 3.10 or newer (tested on 3.13 and 3.14)
+- Node.js 18 or newer, with npm
+
+### 1. Get the code
+
+```
+git clone https://github.com/Abhishek-Kumar2428/scamshield-ai.git
+cd scamshield-ai
+```
+
+### 2. Install (one command)
 
 ```
 powershell -ExecutionPolicy Bypass -File .\setup.ps1
 ```
 
-One run command:
+This creates a Python virtual environment in `.venv`, installs the backend packages from `backend/requirements.txt`, and installs the frontend packages with `npm install`. It takes a few minutes the first time.
+
+### 3. Run (one command)
 
 ```
 powershell -ExecutionPolicy Bypass -File .\run.ps1
 ```
 
-The app opens at http://localhost:5173. The API documentation is at http://127.0.0.1:8000/docs.
+This opens two windows (backend on port 8000, frontend on port 5173) and opens http://localhost:5173 in your browser. Close the two windows to stop the app.
+
+### 4. Use the app
+
+1. Choose the output language (Hindi or English) and the input type.
+2. Paste a message, or pick one of the made-up samples from the list.
+3. Click **Generate**.
+4. Use the **Analysis**, **Carousel** and **Poster** tabs. Download single slides, all slides, or the phone and A4 posters, and use **Copy caption** for the post text.
+
+API documentation is at http://127.0.0.1:8000/docs while the app is running.
+
+### Run the two parts by hand (optional)
+
+Backend, in one terminal:
+
+```
+.\.venv\Scripts\Activate.ps1
+cd backend
+uvicorn api:app --reload
+```
+
+Frontend, in a second terminal:
+
+```
+cd frontend
+npm run dev
+```
+
+### Configuration
+
+No configuration is needed. `backend/.env.example` lists optional settings for a future AI-model analysis step that is not built yet; the app does not read them. To change the backend address the page uses, set `VITE_API_URL` before `npm run dev`.
+
+### Troubleshooting
+
+| Problem | Fix |
+| --- | --- |
+| "running scripts is disabled" | Use the full `powershell -ExecutionPolicy Bypass -File ...` commands above. |
+| `uvicorn` is not recognized | Activate the environment first: `.\.venv\Scripts\Activate.ps1`. |
+| Page says "Cannot reach the server" | The backend window is not running. Start it again with `run.ps1`. |
+| Port 8000 or 5173 is busy | Close the other program using it, or the old app windows, and run again. |
+| Hindi shows broken letters | Run `python -c "from PIL import features; print(features.check('raqm'))"` in the environment. It must print `True`. |
 
 ## Architecture
 
@@ -141,7 +194,6 @@ frontend/       React (Vite) web page
 assets/fonts/   Bundled fonts
 inputs/         Synthetic inputs written for this project
 samples/        Generated outputs for the three sample cases
-docs/           Usage notes
 ```
 
 ## Privacy and safety
