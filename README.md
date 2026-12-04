@@ -154,7 +154,7 @@ Errors always use one format: `{"error": {"code": "...", "message": "..."}}`.
 ## Not built
 
 - **Text is not read from every screenshot reliably.** Screenshot reading uses Tesseract OCR, which must be installed separately (see Screenshots below). OCR can misread text, so the app shows what it read for you to check before generating.
-- **Face blurring is best-effort.** It uses a standard OpenCV face detector, which can miss faces that are small, angled or partly hidden. QR blurring only covers codes OpenCV can detect.
+- **Face blurring is best-effort.** It needs OpenCV 4 (setup installs it) and uses its standard face detector, which can miss faces that are small, angled or partly hidden. QR blurring only covers codes OpenCV can detect.
 - **The reel is an animated GIF**, not an MP4 video.
 - **Groq is optional and only classifies.** Without a key the rule-based analysis is used.
 

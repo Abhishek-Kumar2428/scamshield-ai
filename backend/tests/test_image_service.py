@@ -62,7 +62,7 @@ def test_face_boxes_are_blurred(monkeypatch):
         def detectMultiScale(self, *_, **__):
             return np.array([[50, 50, 100, 100]])
 
-    monkeypatch.setattr(image_service.cv2, "CascadeClassifier", FakeCascade)
+    monkeypatch.setattr(image_service, "_face_cascade", lambda: FakeCascade())
     noisy = Image.fromarray(np.random.randint(0, 255, (300, 300, 3), dtype="uint8"))
     blurred, _, faces = image_service.blur_qr_and_faces(noisy)
     assert faces == 1
