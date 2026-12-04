@@ -26,7 +26,7 @@ def assert_error(response, status, code):
 
 
 def test_health():
-    assert client.get("/health").json() == {"status": "ok", "service": "ScamStudio AI"}
+    assert client.get("/health").json() == {"status": "ok", "service": "ScamShield AI"}
 
 
 def test_analyze_cleans_and_analyzes():

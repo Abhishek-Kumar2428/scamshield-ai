@@ -1,4 +1,4 @@
-# ScamStudio AI
+# ScamShield AI
 
 Turns a scam message or advisory into a Hindi and English awareness carousel and poster, branded EnfoldAI.
 
@@ -86,19 +86,16 @@ No configuration is needed. `backend/.env.example` lists optional settings for a
 
 ## Architecture
 
-```
-  Browser (React + Vite, port 5173)
-        |  JSON over HTTP (fetch)
-        v
-  FastAPI backend (port 8000)  ---  api.py
-        |
-        |  1. safety_service.py     validate text / uploads
-        |  2. preprocessing.py      redact personal data, defang links
-        |  3. analyzer.py           rule-based analysis -> one Analysis object
-        |  4. content_service.py    Hindi + English slide text (same meaning)
-        |  5. generators/           carousel.py and poster.py (Pillow)
-        v
-  PNG images returned as base64 inside the JSON response
+```mermaid
+flowchart TD
+    A["Browser<br/>React + Vite, port 5173"] -->|"JSON over HTTP"| B["FastAPI backend, port 8000<br/>api.py"]
+    B --> C["1. safety_service.py<br/>validate text and uploads"]
+    C --> D["2. preprocessing.py<br/>redact personal data, defang links"]
+    D --> E["3. analyzer.py<br/>rule-based analysis, one Analysis object"]
+    E --> F["4. content_service.py<br/>Hindi and English slide text"]
+    F --> G["5. generators/<br/>carousel.py and poster.py, drawn with Pillow"]
+    G --> H["PNG images returned as base64 in the JSON response"]
+    H --> A
 ```
 
 Key design choices:

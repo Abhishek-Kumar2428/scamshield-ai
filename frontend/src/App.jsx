@@ -45,7 +45,7 @@ export default function App() {
         <div className="wrap header-inner">
           <ShieldCheck size={36} aria-hidden="true" />
           <div>
-            <h1>ScamStudio AI</h1>
+            <h1>ScamShield AI</h1>
             <p>Turn a scam message into a Hindi and English awareness carousel and poster.</p>
           </div>
           <span className="badge">EnfoldAI</span>

@@ -25,7 +25,7 @@ from schemas import (
     PosterResponse,
 )
 
-app = FastAPI(title="ScamStudio AI")
+app = FastAPI(title="ScamShield AI")
 
 app.add_middleware(
     CORSMiddleware,
@@ -102,7 +102,7 @@ def _poster(analysis, language: Language) -> PosterResponse:
 # ---- Endpoints ----
 @app.get("/health")
 def health():
-    return {"status": "ok", "service": "ScamStudio AI"}
+    return {"status": "ok", "service": "ScamShield AI"}
 
 
 @app.post("/analyze", response_model=AnalyzeResponse)

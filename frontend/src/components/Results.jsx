@@ -76,7 +76,7 @@ function CarouselView({ result, setStatus }) {
   function saveAll() {
     carousel.slides.forEach((slide, i) => {
       // Small gap between downloads so the browser accepts all of them
-      setTimeout(() => downloadImage(slide, `scamstudio-slide-${i + 1}-${lang}.png`), i * 300);
+      setTimeout(() => downloadImage(slide, `scamshield-slide-${i + 1}-${lang}.png`), i * 300);
     });
     setStatus('Downloading all 5 slides. Your browser may ask to allow multiple downloads.');
   }
@@ -95,7 +95,7 @@ function CarouselView({ result, setStatus }) {
         {carousel.slides.map((slide, i) => (
           <li key={slide.filename} className="slide">
             <img src={dataUrl(slide)} alt={carousel.alt_text[i].replace(/^slide_\d+\.png:\s*/, '')} />
-            <button type="button" onClick={() => downloadImage(slide, `scamstudio-slide-${i + 1}-${lang}.png`)}>
+            <button type="button" onClick={() => downloadImage(slide, `scamshield-slide-${i + 1}-${lang}.png`)}>
               <Download size={18} aria-hidden="true" />Download slide {i + 1}
             </button>
           </li>
@@ -111,10 +111,10 @@ function PosterView({ result, setStatus }) {
   return (
     <div>
       <div className="actions">
-        <button type="button" onClick={() => { downloadImage(poster.phone, `scamstudio-poster-phone-${lang}.png`); setStatus('Phone poster downloaded.'); }}>
+        <button type="button" onClick={() => { downloadImage(poster.phone, `scamshield-poster-phone-${lang}.png`); setStatus('Phone poster downloaded.'); }}>
           <Download size={18} aria-hidden="true" />Download phone poster
         </button>
-        <button type="button" onClick={() => { downloadImage(poster.a4, `scamstudio-poster-a4-${lang}.png`); setStatus('A4 poster downloaded.'); }}>
+        <button type="button" onClick={() => { downloadImage(poster.a4, `scamshield-poster-a4-${lang}.png`); setStatus('A4 poster downloaded.'); }}>
           <Download size={18} aria-hidden="true" />Download A4 poster
         </button>
       </div>
