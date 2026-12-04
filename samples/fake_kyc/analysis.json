@@ -1,0 +1,25 @@
+{
+  "scam_type": "fake KYC",
+  "risk_level": "high",
+  "confidence": "high",
+  "summary": "A message says your bank account will be blocked unless you update KYC through a link.",
+  "hook": "Account blocked in a hurry? Pause first.",
+  "warning_signs": [
+    "Threat that your account will be blocked",
+    "Link asking for KYC details or OTP",
+    "Pressure to act today"
+  ],
+  "target_audience": "Bank account holders",
+  "safe_actions": [
+    "Do not click the link",
+    "Contact your bank using the number on your card or official app",
+    "Report it to 1930"
+  ],
+  "takeaway": "Banks do not ask for OTP or KYC through links in messages.",
+  "official_resources": [
+    "Call 1930 (National Cyber Crime Helpline)",
+    "Report at https://cybercrime.gov.in",
+    "Chakshu on Sanchar Saathi: https://sancharsaathi.gov.in"
+  ],
+  "uncertainty_note": ""
+}

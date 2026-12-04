@@ -1,0 +1,25 @@
+{
+  "scam_type": "fake job offer",
+  "risk_level": "high",
+  "confidence": "high",
+  "summary": "A message offers an easy job with high pay but asks you to pay a fee first.",
+  "hook": "Easy job, big pay? Be careful.",
+  "warning_signs": [
+    "High pay for very little work",
+    "Fee asked before joining",
+    "Offer valid for a very short time"
+  ],
+  "target_audience": "Job seekers and students",
+  "safe_actions": [
+    "Do not pay any joining or registration fee",
+    "Check the company on its official website",
+    "Report it to 1930"
+  ],
+  "takeaway": "A real employer does not ask you to pay to get a job.",
+  "official_resources": [
+    "Call 1930 (National Cyber Crime Helpline)",
+    "Report at https://cybercrime.gov.in",
+    "Chakshu on Sanchar Saathi: https://sancharsaathi.gov.in"
+  ],
+  "uncertainty_note": ""
+}

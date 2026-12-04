@@ -1,0 +1,3 @@
+The screenshot fake_kyc_screenshot.png shows the same text as the original input.
+Reading text from screenshots (OCR) is NOT built into this version, so the
+analysis was run on the text version, not on the image.

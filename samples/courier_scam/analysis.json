@@ -1,0 +1,25 @@
+{
+  "scam_type": "fake courier",
+  "risk_level": "high",
+  "confidence": "high",
+  "summary": "A message says a parcel is held and asks for a small fee through a link.",
+  "hook": "Parcel fee message? Check before paying.",
+  "warning_signs": [
+    "Small fee asked to release a parcel",
+    "Link to pay in a hurry",
+    "Short deadline or threat of return"
+  ],
+  "target_audience": "Anyone who shops online or expects parcels",
+  "safe_actions": [
+    "Do not pay through the link",
+    "Check the order in the official courier or shopping app",
+    "Report it to 1930"
+  ],
+  "takeaway": "Check parcels only in the official app, not through message links.",
+  "official_resources": [
+    "Call 1930 (National Cyber Crime Helpline)",
+    "Report at https://cybercrime.gov.in",
+    "Chakshu on Sanchar Saathi: https://sancharsaathi.gov.in"
+  ],
+  "uncertainty_note": ""
+}

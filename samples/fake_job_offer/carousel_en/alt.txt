@@ -1,0 +1,5 @@
+slide_1.png: Slide 1 of 5, Warning. Text: Easy job, big pay? Be careful. White background, dark text, blue bars, drawn shield icon, EnfoldAI at the bottom.
+slide_2.png: Slide 2 of 5, What it is. Text: A message offers high pay but asks for a fee first. White background, dark text, blue bars, drawn shield icon, EnfoldAI at the bottom.
+slide_3.png: Slide 3 of 5, Warning signs. Text: High pay, joining fees and short deadlines are warning signs. White background, dark text, blue bars, drawn shield icon, EnfoldAI at the bottom.
+slide_4.png: Slide 4 of 5, What to do. Text: Do not pay. Check the company on its official website. White background, dark text, blue bars, drawn shield icon, EnfoldAI at the bottom.
+slide_5.png: Slide 5 of 5, Get help. Text: Report it: call 1930 or visit cybercrime.gov.in Chakshu: sancharsaathi.gov.in White background, dark text, blue bars, drawn shield icon, EnfoldAI at the bottom.

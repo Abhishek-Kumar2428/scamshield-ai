@@ -1,0 +1,5 @@
+slide_1.png: Slide 1 of 5, चेतावनी. Text: खाता बंद होने की धमकी? पहले रुकें। White background, dark text, blue bars, drawn shield icon, EnfoldAI at the bottom.
+slide_2.png: Slide 2 of 5, यह क्या है. Text: संदेश लिंक से KYC अपडेट करने का दबाव डालता है। White background, dark text, blue bars, drawn shield icon, EnfoldAI at the bottom.
+slide_3.png: Slide 3 of 5, चेतावनी संकेत. Text: धमकी, लिंक और OTP की मांग चेतावनी के संकेत हैं। White background, dark text, blue bars, drawn shield icon, EnfoldAI at the bottom.
+slide_4.png: Slide 4 of 5, क्या करें. Text: लिंक न खोलें। बैंक के आधिकारिक ऐप में जांचें। White background, dark text, blue bars, drawn shield icon, EnfoldAI at the bottom.
+slide_5.png: Slide 5 of 5, मदद पाएं. Text: शिकायत करें: 1930 पर कॉल करें या cybercrime.gov.in देखें Chakshu: sancharsaathi.gov.in White background, dark text, blue bars, drawn shield icon, EnfoldAI at the bottom.

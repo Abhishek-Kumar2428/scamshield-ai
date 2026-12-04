@@ -1,0 +1,5 @@
+slide_1.png: Slide 1 of 5, Warning. Text: Account will be blocked? Pause first. White background, dark text, blue bars, drawn shield icon, EnfoldAI at the bottom.
+slide_2.png: Slide 2 of 5, What it is. Text: A message pushes you to update KYC through a link. White background, dark text, blue bars, drawn shield icon, EnfoldAI at the bottom.
+slide_3.png: Slide 3 of 5, Warning signs. Text: Threats, links and OTP requests are warning signs. White background, dark text, blue bars, drawn shield icon, EnfoldAI at the bottom.
+slide_4.png: Slide 4 of 5, What to do. Text: Do not click. Check in your bank's official app. White background, dark text, blue bars, drawn shield icon, EnfoldAI at the bottom.
+slide_5.png: Slide 5 of 5, Get help. Text: Report it: call 1930 or visit cybercrime.gov.in Chakshu: sancharsaathi.gov.in White background, dark text, blue bars, drawn shield icon, EnfoldAI at the bottom.

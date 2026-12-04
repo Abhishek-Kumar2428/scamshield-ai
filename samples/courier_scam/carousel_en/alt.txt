@@ -1,0 +1,5 @@
+slide_1.png: Slide 1 of 5, Warning. Text: Parcel fee message? Check before paying. White background, dark text, blue bars, drawn shield icon, EnfoldAI at the bottom.
+slide_2.png: Slide 2 of 5, What it is. Text: A message asks a small fee to release your parcel. White background, dark text, blue bars, drawn shield icon, EnfoldAI at the bottom.
+slide_3.png: Slide 3 of 5, Warning signs. Text: Payment links, short deadlines and return threats are warning signs. White background, dark text, blue bars, drawn shield icon, EnfoldAI at the bottom.
+slide_4.png: Slide 4 of 5, What to do. Text: Do not pay. Check the order in the official app. White background, dark text, blue bars, drawn shield icon, EnfoldAI at the bottom.
+slide_5.png: Slide 5 of 5, Get help. Text: Report it: call 1930 or visit cybercrime.gov.in Chakshu: sancharsaathi.gov.in White background, dark text, blue bars, drawn shield icon, EnfoldAI at the bottom.
