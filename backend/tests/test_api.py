@@ -7,6 +7,7 @@ from fastapi.testclient import TestClient
 from PIL import Image
 
 import api
+import image_service
 from config import MAX_IMAGE_BYTES, MAX_TEXT_CHARS
 from safety_service import PNG_MAGIC
 
@@ -115,13 +116,33 @@ def upload(name, mime, data):
     return client.post("/analyze/image", files={"file": (name, data, mime)})
 
 
-def test_valid_screenshot_is_honestly_rejected_because_ocr_is_missing():
-    assert_error(upload("scam.png", "image/png", PNG_MAGIC + b"0" * 20), 501, "ocr_not_available")
-
-
-def test_real_sample_screenshot_gets_the_same_honest_answer():
+def test_missing_tesseract_gets_an_honest_501(monkeypatch):
+    import image_service
+    monkeypatch.setattr(image_service, "_tesseract_ready", lambda: False)
     data = (INPUTS / "fake_kyc_screenshot.png").read_bytes()
     assert_error(upload("fake_kyc_screenshot.png", "image/png", data), 501, "ocr_not_available")
+
+
+def test_corrupt_png_with_valid_header_is_rejected():
+    assert_error(upload("scam.png", "image/png", PNG_MAGIC + b"0" * 20), 400, "invalid_input")
+
+
+@pytest.mark.skipif(not image_service._tesseract_ready(), reason="Tesseract is not installed")
+def test_real_screenshot_is_read_and_redacted():
+    data = (INPUTS / "fake_kyc_screenshot.png").read_bytes()
+    response = upload("fake_kyc_screenshot.png", "image/png", data)
+    assert response.status_code == 200
+    body = response.json()
+    assert "kyc" in body["extracted_text"].lower()
+    assert body["preview"]["data_base64"]
+    assert "http://" not in body["extracted_text"] and "https://" not in body["extracted_text"]
+
+
+@pytest.mark.skipif(not image_service._tesseract_ready(), reason="Tesseract is not installed")
+def test_blank_screenshot_has_no_text():
+    buffer = io.BytesIO()
+    Image.new("RGB", (300, 300), "white").save(buffer, format="PNG")
+    assert_error(upload("blank.png", "image/png", buffer.getvalue()), 400, "invalid_input")
 
 
 def test_bad_uploads_rejected():
@@ -142,3 +163,13 @@ def test_cors_allows_localhost_only():
     bad = client.options("/health", headers={"Origin": "http://evil.example", "Access-Control-Request-Method": "GET"})
     assert ok.headers.get("access-control-allow-origin") == "http://localhost:5173"
     assert "access-control-allow-origin" not in bad.headers
+
+
+def test_generate_reel_endpoint():
+    import base64
+
+    response = client.post("/generate/reel", json={"text": "KYC blocked today, update now", "language": "en"})
+    assert response.status_code == 200
+    body = response.json()
+    assert body["gif"]["mime_type"] == "image/gif"
+    assert base64.b64decode(body["gif"]["data_base64"])[:6] in (b"GIF87a", b"GIF89a")

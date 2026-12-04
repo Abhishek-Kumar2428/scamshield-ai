@@ -11,7 +11,7 @@ Built for the EnfoldAI Hackathon (JIIT Noida), Scam Studio track.
 3. A rule-based check names the likely scam pattern and its warning signs.
 4. The app draws a 5-slide carousel (1080x1350) and a poster (phone size and A4 at 300 DPI), in Hindi or English, with EnfoldAI on every output and official help at the end.
 
-Everything runs on your own computer. No internet, API key or account is needed.
+Everything runs on your own computer. No internet, API key or account is needed for the core app.
 
 ## How to run
 
@@ -72,7 +72,13 @@ npm run dev
 
 ### Configuration
 
-No configuration is needed. `backend/.env.example` lists optional settings for a planned feature that is not built; the app does not read them. To change the backend address the page uses, set `VITE_API_URL` before `npm run dev`.
+No configuration is needed. To turn on the optional Groq classifier, copy `backend/.env.example` to `backend/.env` and fill in `GROQ_API_KEY` and `GROQ_MODEL`. Only the redacted text is sent, the model can only choose a scam type, risk level and confidence from fixed lists, and all slide wording stays the fixed, reviewed text. If the key is missing or the call fails, the rule-based analysis is used. `.env` is ignored by git. To change the backend address the page uses, set `VITE_API_URL` before `npm run dev`.
+
+### Screenshots
+
+`setup.ps1` installs OpenCV (QR/face blurring) and pytesseract. To read text from screenshots, also install the Tesseract OCR program (Windows installer from the UB Mannheim build) and tick the Hindi language data. The app finds it on the PATH or at `C:\Program Files\Tesseract-OCR`. Without Tesseract, screenshots return a clear message and pasted text still works. Uploaded screenshots are processed in memory and never stored.
+
+
 
 ### Troubleshooting
 
@@ -110,7 +116,8 @@ Key design choices:
 
 | Part | Technology |
 | --- | --- |
-| Backend | Python 3, FastAPI, Uvicorn, Pydantic |
+| Backend | Python 3, FastAPI, Uvicorn, Pydantic, httpx |
+| Images | Pillow (slides, posters, reel GIF), OpenCV (blurring), Tesseract via pytesseract (OCR) |
 | Images | Pillow (with raqm for Devanagari) |
 | Fonts | Noto Sans and Noto Sans Devanagari (SIL Open Font License), bundled in `assets/fonts/` |
 | Frontend | React 18, Vite, plain CSS, Fetch API, Lucide icons |
@@ -126,7 +133,8 @@ Key design choices:
 | `POST /generate/carousel` | 5 slide PNGs, alt text |
 | `POST /generate/poster` | Phone and A4 poster PNGs, alt text |
 | `POST /generate/all` | Everything above in one call, plus a caption |
-| `POST /analyze/image` | Checks a screenshot upload; see limits below |
+| `POST /analyze/image` | Blurs QR codes and faces, reads the text, returns it cleaned |
+| `POST /generate/reel` | Looping GIF built from the carousel slides |
 
 Request body for the JSON endpoints: `{"text": "...", "input_type": "text" | "news", "language": "hi" | "en"}`.
 Errors always use one format: `{"error": {"code": "...", "message": "..."}}`.
@@ -137,16 +145,18 @@ Errors always use one format: `{"error": {"code": "...", "message": "..."}}`.
 - Privacy step: names after a greeting or title, phone numbers, emails, UPI IDs, and card, account and Aadhaar-like numbers become placeholders such as `[PHONE REDACTED]`. Links are defanged, for example `hxxp://fake-bank[.]example`. No link is ever opened.
 - Rule-based analysis for 12 scam types, with risk level, confidence, and an uncertainty note when the evidence is weak.
 - Carousel (5 slides, at most 12 words each, alt text) and poster, in Hindi and English.
-- Web page with Analysis, Carousel and Poster tabs, downloads, and a copy-caption button.
+- Web page with Analysis, Carousel and Poster tabs, downloads, a copy-caption button and a reel (GIF) button.
+- Screenshot input: QR codes and faces are blurred, text is read with OCR (when Tesseract is installed), redacted, and shown for checking.
+- Optional Groq classification with a safe fallback to the rules.
 - Sample outputs in `samples/` for three synthetic cases: courier, KYC and job offer.
 - Automated tests in `backend/tests/`.
 
 ## Not built
 
-- **Screenshots are not read.** The upload is checked (type, size, file content), but the text inside the image is not extracted because OCR is not built, and the app says so. The `fake_kyc` sample includes a screenshot, but its analysis was run on the text version of the same message.
-- **No QR code or face blurring.** No image privacy processing is done because screenshots are not processed.
-- **No LLM-based analysis (Groq).** The analysis is keyword-based.
-- **No reel.**
+- **Text is not read from every screenshot reliably.** Screenshot reading uses Tesseract OCR, which must be installed separately (see Screenshots below). OCR can misread text, so the app shows what it read for you to check before generating.
+- **Face blurring is best-effort.** It uses a standard OpenCV face detector, which can miss faces that are small, angled or partly hidden. QR blurring only covers codes OpenCV can detect.
+- **The reel is an animated GIF**, not an MP4 video.
+- **Groq is optional and only classifies.** Without a key the rule-based analysis is used.
 
 ## Known limitations
 
