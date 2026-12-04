@@ -6,12 +6,12 @@ Built for the EnfoldAI Hackathon (JIIT Noida), Scam Studio track.
 
 ## What it does
 
-1. You paste a scam message (or a news or advisory text) in the web page.
+1. You paste a scam message, or a news or advisory text, into the web page.
 2. Personal details are removed and links are made unclickable.
-3. A rule-based check names the likely scam pattern and the warning signs.
-4. It draws a 5-slide carousel (1080x1350) and a poster (phone size and A4 at 300 DPI), in Hindi or English, with EnfoldAI on every output and official help at the end.
+3. A rule-based check names the likely scam pattern and its warning signs.
+4. The app draws a 5-slide carousel (1080x1350) and a poster (phone size and A4 at 300 DPI), in Hindi or English, with EnfoldAI on every output and official help at the end.
 
-Everything runs on your own computer. No internet, no API key and no account is needed.
+Everything runs on your own computer. No internet, API key or account is needed.
 
 ## Quick start (Windows PowerShell)
 
@@ -29,44 +29,93 @@ One run command:
 powershell -ExecutionPolicy Bypass -File .\run.ps1
 ```
 
-The app opens at http://localhost:5173. The backend API docs are at http://127.0.0.1:8000/docs.
+The app opens at http://localhost:5173. The API documentation is at http://127.0.0.1:8000/docs.
+
+## Architecture
+
+```
+  Browser (React + Vite, port 5173)
+        |  JSON over HTTP (fetch)
+        v
+  FastAPI backend (port 8000)  ---  api.py
+        |
+        |  1. safety_service.py     validate text / uploads
+        |  2. preprocessing.py      redact personal data, defang links
+        |  3. analyzer.py           rule-based analysis -> one Analysis object
+        |  4. content_service.py    Hindi + English slide text (same meaning)
+        |  5. generators/           carousel.py and poster.py (Pillow)
+        v
+  PNG images returned as base64 inside the JSON response
+```
+
+Key design choices:
+
+- **One analysis, many outputs.** The carousel, poster and caption are all built from the same validated `Analysis` object, so `/generate/all` analyzes once.
+- **Privacy first.** Personal data is removed before analysis, and only the cleaned text is analyzed or shown.
+- **Fixed official help.** The help numbers and links are constants in code and are checked by the data model, so nothing can replace them.
+- **Nothing is stored.** Images are made in a temporary folder, sent back, and deleted.
+- **Hindi done properly.** Text is shaped with the raqm layout engine and the bundled Noto Sans Devanagari font, so conjuncts and vowel marks render correctly with no internet connection.
+
+## Tech stack
+
+| Part | Technology |
+| --- | --- |
+| Backend | Python 3, FastAPI, Uvicorn, Pydantic |
+| Images | Pillow (with raqm for Devanagari) |
+| Fonts | Noto Sans and Noto Sans Devanagari (SIL Open Font License), bundled in `assets/fonts/` |
+| Frontend | React 18, Vite, plain CSS, Fetch API, Lucide icons |
+| Tests | pytest, httpx (FastAPI test client) |
+| Platform | Windows with PowerShell |
+
+## API
+
+| Method and path | Purpose |
+| --- | --- |
+| `GET /health` | Service check |
+| `POST /analyze` | Cleaned text and analysis |
+| `POST /generate/carousel` | 5 slide PNGs, alt text |
+| `POST /generate/poster` | Phone and A4 poster PNGs, alt text |
+| `POST /generate/all` | Everything above in one call, plus a caption |
+| `POST /analyze/image` | Checks a screenshot upload; see limits below |
+
+Request body for the JSON endpoints: `{"text": "...", "input_type": "text" | "news", "language": "hi" | "en"}`.
+Errors always use one format: `{"error": {"code": "...", "message": "..."}}`.
 
 ## What is built
 
-- Text and news or advisory input, with validation (empty, too long, bad files).
-- Privacy step: names after a greeting or title, phone numbers, emails, UPI IDs, card, account and Aadhaar-like numbers are replaced with placeholders such as `[PHONE REDACTED]`. Links are defanged, for example `hxxp://fake-bank[.]example`. No link is ever opened.
-- Rule-based analysis for 12 scam types, with risk level, confidence and an uncertainty note when evidence is weak.
-- Carousel (5 slides, at most 12 words each, with alt text) and poster, in Hindi and English. Hindi uses the bundled Noto Sans Devanagari font, so it does not need an internet connection.
+- Text and news or advisory input, with validation of empty, too long and wrong-type input.
+- Privacy step: names after a greeting or title, phone numbers, emails, UPI IDs, and card, account and Aadhaar-like numbers become placeholders such as `[PHONE REDACTED]`. Links are defanged, for example `hxxp://fake-bank[.]example`. No link is ever opened.
+- Rule-based analysis for 12 scam types, with risk level, confidence, and an uncertainty note when the evidence is weak.
+- Carousel (5 slides, at most 12 words each, alt text) and poster, in Hindi and English.
 - Web page with Analysis, Carousel and Poster tabs, downloads, and a copy-caption button.
-- API: `GET /health`, `POST /analyze`, `POST /generate/carousel`, `POST /generate/poster`, `POST /generate/all`, `POST /analyze/image`.
-- Samples in `samples/` for three synthetic cases (courier, KYC, job offer).
+- Sample outputs in `samples/` for three synthetic cases: courier, KYC and job offer.
 - Automated tests in `backend/tests/`.
 
-## Not built (honest limits)
+## Not built
 
-- **Screenshots are not read.** The upload is checked (type, size, file content) but the text inside the image is not extracted, because OCR is not built. The app says so. The `fake_kyc` sample includes a screenshot, but its analysis was run on the text version of the same message.
-- **No QR code or face blurring.** Because screenshots are not processed, no image privacy processing happens.
-- **No AI model analysis (Groq).** The analysis is keyword-based only.
+- **Screenshots are not read.** The upload is checked (type, size, file content), but the text inside the image is not extracted because OCR is not built, and the app says so. The `fake_kyc` sample includes a screenshot, but its analysis was run on the text version of the same message.
+- **No QR code or face blurring.** No image privacy processing is done because screenshots are not processed.
+- **No LLM-based analysis (Groq).** The analysis is keyword-based.
 - **No reel.**
 
 ## Known limitations
 
-- Names are only redacted when they follow a greeting or title (for example "Dear Rahul Sharma"). A name elsewhere in the text is not caught.
+- Names are only redacted when they follow a greeting or title, for example "Dear Rahul Sharma". A name elsewhere in the text is not caught.
 - Web addresses without `http://`, `https://` or `www.` are not defanged.
-- The analysis is keyword-based and works on English text. A message written only in Hindi will usually come out as "not clearly a scam".
+- The analysis is keyword-based and expects English text. A message written only in Hindi will usually come out as "not clearly a scam".
 - Slide and poster text depends on the scam type, not on details of the specific message.
-- The Hindi text was written with AI help and should be reviewed by a Hindi speaker before real-world use.
+- The Hindi text has not been reviewed by a native speaker.
 - "Not clearly a scam" never means a message is safe.
 
 ## Official help
 
-Fixed in code, never generated by a model:
+Fixed in code and never generated:
 
 - Call 1930
 - https://cybercrime.gov.in
 - Chakshu on Sanchar Saathi: https://sancharsaathi.gov.in
 
-## Run the tests
+## Tests
 
 With the virtual environment active:
 
@@ -75,7 +124,9 @@ cd backend
 pytest -q
 ```
 
-## Make the samples again
+The tests cover validation, redaction and link defanging, analysis, slide word limits, poster sizes, the API and the samples.
+
+## Regenerate the samples
 
 ```
 cd backend
@@ -85,19 +136,20 @@ python make_samples.py
 ## Project layout
 
 ```
-backend/        FastAPI app, analysis, privacy step, generators, tests
+backend/        FastAPI app, privacy step, analysis, generators, tests
 frontend/       React (Vite) web page
-assets/fonts/   Noto Sans and Noto Sans Devanagari (SIL Open Font License)
+assets/fonts/   Bundled fonts
 inputs/         Synthetic inputs written for this project
 samples/        Generated outputs for the three sample cases
-docs/           AI usage notes
+docs/           Usage notes
 ```
 
 ## Privacy and safety
 
-- Inputs are treated as untrusted data. Text inside a message is only searched for keywords and never followed as instructions.
-- Uploads are limited to PNG, JPG or JPEG, up to 5 MB, and checked by file content. File names are stripped of folders. Nothing is stored; temporary files are deleted.
-- No secrets are needed or stored. `.env` files are ignored by Git.
+- All input is treated as untrusted data. Text inside a message is only searched for keywords and never followed as an instruction.
+- Uploads are limited to PNG, JPG or JPEG, up to 5 MB, and checked by file content. Folder parts are stripped from file names. Nothing is stored.
+- No secrets are needed or stored, and `.env` files are ignored by Git.
+- The output explains warning signs only. It never advises sharing an OTP, PIN, password or card details, installing an app, or moving money.
 
 ## License
 
