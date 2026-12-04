@@ -32,7 +32,7 @@ Everything runs on your own computer. The core app needs no internet, API key or
 | Caption | Ready-to-post caption with the official help lines |
 | Official help | Fixed in code: 1930, https://cybercrime.gov.in, Chakshu on Sanchar Saathi |
 | Accessibility | Alt text for every image, keyboard-friendly tabs, high-contrast slides |
-| Page language | One switch (English or हिन्दी) changes the whole page: labels, buttons, messages, and the analysis text. Results on screen are rebuilt in the new language, and the choice is remembered |
+| Page language | One switch (English or हिन्दी) changes the whole page: labels, buttons, messages, and the analysis text. The carousel, poster, reel and caption follow the separate Output language setting. Results on screen are rebuilt when you switch, and the choice is remembered |
 | Web interface | Analysis, Carousel and Poster tabs, single and bulk downloads, copy caption |
 
 ## How to run

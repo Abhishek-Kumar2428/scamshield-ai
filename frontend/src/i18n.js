@@ -6,6 +6,7 @@ export const UI_LANGUAGES = [
 
 const STRINGS = {
   en: {
+    code: 'en',
     tagline: 'Turn a scam message into a Hindi and English awareness carousel and poster.',
     pageLanguage: 'Page language',
     yourMessage: 'Your message',
@@ -86,6 +87,7 @@ const STRINGS = {
     },
   },
   hi: {
+    code: 'hi',
     tagline: 'किसी ठगी वाले संदेश को हिंदी और अंग्रेज़ी जागरूकता कैरोसेल और पोस्टर में बदलें।',
     pageLanguage: 'पेज की भाषा',
     yourMessage: 'आपका संदेश',

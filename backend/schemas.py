@@ -1,5 +1,5 @@
 from enum import Enum
-from typing import List
+from typing import List, Optional
 
 from pydantic import BaseModel
 
@@ -21,7 +21,8 @@ class Language(str, Enum):
 class AnalyzeRequest(BaseModel):
     text: str
     input_type: InputType = InputType.text
-    language: Language = Language.english
+    language: Language = Language.english  # language of the carousel, poster and caption
+    display_language: Optional[Language] = None  # language of the analysis text; defaults to `language`
 
 
 class ImageFile(BaseModel):

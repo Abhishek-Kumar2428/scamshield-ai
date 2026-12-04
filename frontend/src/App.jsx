@@ -72,7 +72,8 @@ export default function App() {
           (read.blur_available ? '' : strings.noFaceBlur),
         );
       } else {
-        setResult(await generateAll(current));
+        // The analysis text follows the page language; the carousel and poster follow the output language
+        setResult(await generateAll({ ...current, displayLanguage: strings.code }));
       }
     } catch (problem) {
       setError(errorText(problem, strings));

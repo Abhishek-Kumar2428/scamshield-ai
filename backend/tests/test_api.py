@@ -187,3 +187,11 @@ def test_analysis_comes_back_in_the_chosen_language(language, expected):
     body = response.json()
     assert body["display"]["scam_type"] == expected
     assert body["analysis"]["scam_type"] == "phishing"  # the validated analysis stays in English
+
+
+def test_analysis_language_can_differ_from_the_output_language():
+    response = client.post("/analyze", json={"text": "Click this link and enter your details now", "language": "en", "display_language": "hi"})
+    body = response.json()
+    assert body["display"]["scam_type"] == "फिशिंग" and body["display"]["language"] == "hi"
+    all_ = client.post("/generate/all", json={"text": "Click this link and enter your details now", "language": "en", "display_language": "hi"}).json()
+    assert all_["carousel"]["language"] == "en" and all_["display"]["language"] == "hi"

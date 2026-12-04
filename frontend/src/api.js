@@ -25,11 +25,11 @@ async function request(path, options) {
   return body;
 }
 
-export function generateAll({ text, inputType, language }) {
+export function generateAll({ text, inputType, language, displayLanguage }) {
   return request('/generate/all', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ text, input_type: inputType, language }),
+    body: JSON.stringify({ text, input_type: inputType, language, display_language: displayLanguage }),
   });
 }
 
