@@ -34,6 +34,14 @@ class AnalyzeResponse(BaseModel):
     analysis: Analysis
 
 
+class ImageAnalyzeResponse(BaseModel):
+    extracted_text: str  # already redacted and defanged
+    preview: ImageFile  # the blurred copy of the screenshot
+    qr_codes_blurred: int
+    faces_blurred: int
+    blur_available: bool
+
+
 class CarouselResponse(BaseModel):
     language: Language
     slides: List[ImageFile]
@@ -44,6 +52,12 @@ class PosterResponse(BaseModel):
     language: Language
     phone: ImageFile
     a4: ImageFile
+    alt_text: str
+
+
+class ReelResponse(BaseModel):
+    language: Language
+    gif: ImageFile
     alt_text: str
 
 

@@ -38,3 +38,11 @@ export function uploadScreenshot(file, language) {
   form.append('language', language);
   return request('/analyze/image', { method: 'POST', body: form });
 }
+
+export function generateReel({ text, language }) {
+  return request('/generate/reel', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text, input_type: 'text', language }),
+  });
+}

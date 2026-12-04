@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
-import { Copy, Download } from 'lucide-react';
+import { Copy, Download, Film } from 'lucide-react';
+import { generateReel } from '../api.js';
 import './results.css';
 
 const TABS = [
@@ -72,6 +73,21 @@ function AnalysisView({ result }) {
 function CarouselView({ result, setStatus }) {
   const { carousel, caption } = result;
   const lang = carousel.language;
+  const [reel, setReel] = useState(null);
+  const [reelBusy, setReelBusy] = useState(false);
+
+  async function makeReel() {
+    setReelBusy(true);
+    setStatus('Creating the reel…');
+    try {
+      setReel(await generateReel({ text: result.cleaned_text, language: lang }));
+      setStatus('Reel ready.');
+    } catch (problem) {
+      setStatus(problem.message);
+    } finally {
+      setReelBusy(false);
+    }
+  }
 
   function saveAll() {
     carousel.slides.forEach((slide, i) => {
@@ -90,7 +106,16 @@ function CarouselView({ result, setStatus }) {
       <div className="actions">
         <button type="button" onClick={saveAll}><Download size={18} aria-hidden="true" />Download all slides</button>
         <button type="button" onClick={copyCaption}><Copy size={18} aria-hidden="true" />Copy caption</button>
+        <button type="button" onClick={makeReel} disabled={reelBusy}><Film size={18} aria-hidden="true" />{reelBusy ? 'Creating reel…' : 'Create reel (GIF)'}</button>
       </div>
+      {reel && (
+        <div className="slide">
+          <img src={dataUrl(reel.gif)} alt={reel.alt_text} />
+          <button type="button" onClick={() => downloadImage(reel.gif, `scamshield-reel-${lang}.gif`)}>
+            <Download size={18} aria-hidden="true" />Download reel (GIF)
+          </button>
+        </div>
+      )}
       <ul className="slides" style={{ listStyle: 'none', padding: 0 }}>
         {carousel.slides.map((slide, i) => (
           <li key={slide.filename} className="slide">

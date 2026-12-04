@@ -16,7 +16,7 @@ export const INPUT_TYPES = [
   { value: 'image', label: 'Screenshot (PNG, JPG, JPEG)' },
 ];
 
-export default function InputPanel({ values, onChange, onGenerate, loading, disabledReason, error }) {
+export default function InputPanel({ values, onChange, onGenerate, loading, disabledReason, error, notice, preview }) {
   const { language, inputType, text, file } = values;
   const [previewUrl, setPreviewUrl] = useState('');
   const [fileError, setFileError] = useState('');
@@ -101,7 +101,7 @@ export default function InputPanel({ values, onChange, onGenerate, loading, disa
         <div className="field">
           <label htmlFor="screenshot">Screenshot</label>
           <input id="screenshot" type="file" accept="image/png,image/jpeg" onChange={handleFile} aria-describedby="screenshot-help" />
-          <p id="screenshot-help" className="help">PNG, JPG or JPEG, up to 5 MB.</p>
+          <p id="screenshot-help" className="help">PNG, JPG or JPEG, up to 5 MB. QR codes and faces are blurred, then the text is read and shown for you to check.</p>
           {fileError && <p className="error-text" role="alert">{fileError}</p>}
           {previewUrl && <img className="preview" src={previewUrl} alt="Preview of the screenshot you chose" />}
         </div>
@@ -120,10 +120,14 @@ export default function InputPanel({ values, onChange, onGenerate, loading, disa
 
       <button type="button" className="primary" onClick={onGenerate} disabled={loading || Boolean(blockedReason)} aria-describedby="generate-note">
         <Sparkles size={20} aria-hidden="true" />
-        {loading ? 'Generating…' : 'Generate'}
+        {loading ? (isImage ? 'Reading…' : 'Generating…') : (isImage ? 'Read screenshot' : 'Generate')}
       </button>
       <p id="generate-note" className="help">{blockedReason}</p>
 
+      {notice && <p className="note" role="status">{notice}</p>}
+      {preview && (
+        <img className="preview" src={`data:${preview.mime_type};base64,${preview.data_base64}`} alt="Your screenshot after QR codes and faces were blurred" />
+      )}
       {error && <p className="error-box" role="alert">{error}</p>}
     </section>
   );

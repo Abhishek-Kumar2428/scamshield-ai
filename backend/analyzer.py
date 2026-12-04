@@ -58,6 +58,7 @@ class Analysis(BaseModel):
     takeaway: str
     official_resources: List[str] = Field(default_factory=lambda: list(OFFICIAL_RESOURCES))
     uncertainty_note: str = ""
+    source: str = "rules"  # "rules" or "groq"
 
     @field_validator("hook")
     @classmethod
@@ -286,6 +287,11 @@ def analyze_text(text: str) -> Analysis:
     else:
         risk, confidence = RiskLevel.low, Confidence.low
 
+    return build_analysis(scam_type, risk, confidence)
+
+
+def build_analysis(scam_type: ScamType, risk: RiskLevel, confidence: Confidence, source: str = "rules") -> Analysis:
+    """Build the full Analysis from a classification. All wording comes from the fixed CONTENT table."""
     content = CONTENT[scam_type]
     uncertainty = ""
     if confidence is Confidence.low:
@@ -304,4 +310,5 @@ def analyze_text(text: str) -> Analysis:
         safe_actions=content["actions"],
         takeaway=content["takeaway"],
         uncertainty_note=uncertainty,
+        source=source,
     )

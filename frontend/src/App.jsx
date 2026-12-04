@@ -9,6 +9,8 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [result, setResult] = useState(null);
+  const [notice, setNotice] = useState('');
+  const [preview, setPreview] = useState(null);
   const headingRef = useRef(null);
 
   function update(patch) {
@@ -24,11 +26,22 @@ export default function App() {
     setLoading(true);
     setError('');
     setResult(null);
+    setNotice('');
+    setPreview(null);
     try {
       if (values.inputType === 'image') {
-        await uploadScreenshot(values.file, values.language);
-        // The server currently always answers with an error for screenshots
-        setError('Screenshots are not supported yet.');
+        const read = await uploadScreenshot(values.file, values.language);
+        // Put the text we read into the box so the person can check and fix it before generating
+        setValues((current) => ({ ...current, inputType: 'text', text: read.extracted_text, file: null }));
+        setPreview(read.preview);
+        const blurred = [];
+        if (read.qr_codes_blurred) blurred.push(`${read.qr_codes_blurred} QR code(s)`);
+        if (read.faces_blurred) blurred.push(`${read.faces_blurred} face(s)`);
+        setNotice(
+          'Text read from your screenshot (personal details removed, links made unclickable). Check it, then press Generate. ' +
+          (blurred.length ? `Blurred in the preview: ${blurred.join(' and ')}. ` : 'No QR codes or faces were found. ') +
+          (read.blur_available ? '' : 'Note: face blurring is not available on this computer.'),
+        );
       } else {
         setResult(await generateAll(values));
       }
@@ -60,6 +73,8 @@ export default function App() {
           loading={loading}
           disabledReason=""
           error={error}
+          notice={notice}
+          preview={preview}
         />
         <section className="panel" aria-labelledby="results-heading" aria-live="polite">
           <h2 id="results-heading" tabIndex={-1} ref={headingRef}>Results</h2>
