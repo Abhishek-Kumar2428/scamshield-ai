@@ -173,3 +173,8 @@ def test_generate_reel_endpoint():
     body = response.json()
     assert body["gif"]["mime_type"] == "image/gif"
     assert base64.b64decode(body["gif"]["data_base64"])[:6] in (b"GIF87a", b"GIF89a")
+
+
+def test_unknown_route_and_wrong_method_use_the_same_error_format():
+    assert_error(client.get("/nope"), 404, "not_found")
+    assert_error(client.get("/generate/all"), 405, "method_not_allowed")

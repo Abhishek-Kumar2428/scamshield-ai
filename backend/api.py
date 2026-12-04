@@ -8,6 +8,7 @@ from fastapi import FastAPI, File, Form, Request, UploadFile
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from starlette.exceptions import HTTPException as StarletteHTTPException
 from fastapi.concurrency import run_in_threadpool
 
 from analyzer import analyze_text
@@ -78,6 +79,14 @@ async def handle_ocr(request: Request, exc: OcrNotAvailable):
 @app.exception_handler(RequestValidationError)
 async def handle_validation(request: Request, exc: RequestValidationError):
     return _error(422, "invalid_request", "The request is not valid. Please check the fields and try again.")
+
+
+@app.exception_handler(StarletteHTTPException)
+async def handle_http(request: Request, exc: StarletteHTTPException):
+    codes = {404: "not_found", 405: "method_not_allowed"}
+    messages = {404: "That address does not exist.", 405: "That method is not allowed here."}
+    return _error(exc.status_code, codes.get(exc.status_code, "http_error"),
+                  messages.get(exc.status_code, "The request could not be completed."))
 
 
 @app.exception_handler(Exception)
