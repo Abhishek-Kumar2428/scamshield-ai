@@ -1,0 +1,24 @@
+# Secrets
+.env
+backend/.env
+!.env.example
+!backend/.env.example
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Node
+node_modules/
+frontend/dist/
+
+# Temporary files
+tmp/
+*.tmp
+
+# OS / editor
+.DS_Store
+Thumbs.db
