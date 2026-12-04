@@ -1,5 +1,5 @@
 slide_1.png: Slide 1 of 5, चेतावनी. Text: पार्सल फीस का संदेश? भुगतान से पहले जांचें। White background, dark text, blue bars, drawn shield icon, EnfoldAI at the bottom.
-slide_2.png: Slide 2 of 5, यह क्या है. Text: संदेश पार्सल छुड़ाने के लिए छोटी फीस मांगता है। White background, dark text, blue bars, drawn shield icon, EnfoldAI at the bottom.
+slide_2.png: Slide 2 of 5, यह क्या है. Text: संदेश आपका पार्सल छुड़ाने के लिए छोटी फीस मांगता है। White background, dark text, blue bars, drawn shield icon, EnfoldAI at the bottom.
 slide_3.png: Slide 3 of 5, चेतावनी संकेत. Text: भुगतान लिंक, कम समय और धमकी चेतावनी के संकेत हैं। White background, dark text, blue bars, drawn shield icon, EnfoldAI at the bottom.
 slide_4.png: Slide 4 of 5, क्या करें. Text: भुगतान न करें। आधिकारिक ऐप में ऑर्डर जांचें। White background, dark text, blue bars, drawn shield icon, EnfoldAI at the bottom.
 slide_5.png: Slide 5 of 5, मदद पाएं. Text: शिकायत करें: 1930 पर कॉल करें या cybercrime.gov.in देखें Chakshu: sancharsaathi.gov.in White background, dark text, blue bars, drawn shield icon, EnfoldAI at the bottom.
