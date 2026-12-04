@@ -1,6 +1,9 @@
 from enum import Enum
+from typing import List
 
 from pydantic import BaseModel
+
+from analyzer import Analysis
 
 
 class InputType(str, Enum):
@@ -18,3 +21,35 @@ class AnalyzeRequest(BaseModel):
     text: str
     input_type: InputType = InputType.text
     language: Language = Language.english
+
+
+class ImageFile(BaseModel):
+    filename: str
+    mime_type: str = "image/png"
+    data_base64: str
+
+
+class AnalyzeResponse(BaseModel):
+    cleaned_text: str
+    analysis: Analysis
+
+
+class CarouselResponse(BaseModel):
+    language: Language
+    slides: List[ImageFile]
+    alt_text: List[str]
+
+
+class PosterResponse(BaseModel):
+    language: Language
+    phone: ImageFile
+    a4: ImageFile
+    alt_text: str
+
+
+class AllResponse(BaseModel):
+    cleaned_text: str
+    analysis: Analysis
+    carousel: CarouselResponse
+    poster: PosterResponse
+    caption: str
