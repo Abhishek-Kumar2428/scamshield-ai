@@ -15,6 +15,7 @@ from analyzer import analyze_text
 from config import MAX_IMAGE_BYTES, MAX_TEXT_CHARS
 from content_service import build_caption
 from llm_service import classify_with_groq
+from localization import display_analysis
 from generators.carousel import generate_carousel
 from generators.poster import generate_poster
 from generators.reel import generate_reel
@@ -148,7 +149,7 @@ def health():
 @app.post("/analyze", response_model=AnalyzeResponse)
 def analyze(request: AnalyzeRequest):
     cleaned, analysis = _prepare(request)
-    return AnalyzeResponse(cleaned_text=cleaned, analysis=analysis)
+    return AnalyzeResponse(cleaned_text=cleaned, analysis=analysis, display=display_analysis(analysis, request.language.value))
 
 
 @app.post("/analyze/image", response_model=ImageAnalyzeResponse)
@@ -201,6 +202,7 @@ def generate_all(request: AnalyzeRequest):
     return AllResponse(
         cleaned_text=cleaned,
         analysis=analysis,
+        display=display_analysis(analysis, request.language.value),
         carousel=_carousel(analysis, request.language),
         poster=_poster(analysis, request.language),
         caption=build_caption(analysis, request.language.value),

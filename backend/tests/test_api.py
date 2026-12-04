@@ -178,3 +178,12 @@ def test_generate_reel_endpoint():
 def test_unknown_route_and_wrong_method_use_the_same_error_format():
     assert_error(client.get("/nope"), 404, "not_found")
     assert_error(client.get("/generate/all"), 405, "method_not_allowed")
+
+
+@pytest.mark.parametrize("language,expected", [("en", "phishing"), ("hi", "फिशिंग")])
+def test_analysis_comes_back_in_the_chosen_language(language, expected):
+    response = client.post("/analyze", json={"text": "Click this link and enter your details now", "language": language})
+    assert response.status_code == 200
+    body = response.json()
+    assert body["display"]["scam_type"] == expected
+    assert body["analysis"]["scam_type"] == "phishing"  # the validated analysis stays in English

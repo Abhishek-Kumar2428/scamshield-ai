@@ -3,6 +3,7 @@ from typing import List
 
 from pydantic import BaseModel
 
+from localization import AnalysisDisplay
 from analyzer import Analysis
 
 
@@ -32,6 +33,7 @@ class ImageFile(BaseModel):
 class AnalyzeResponse(BaseModel):
     cleaned_text: str
     analysis: Analysis
+    display: AnalysisDisplay  # the same analysis worded in the chosen language
 
 
 class ImageAnalyzeResponse(BaseModel):
@@ -64,6 +66,7 @@ class ReelResponse(BaseModel):
 class AllResponse(BaseModel):
     cleaned_text: str
     analysis: Analysis
+    display: AnalysisDisplay
     carousel: CarouselResponse
     poster: PosterResponse
     caption: str
